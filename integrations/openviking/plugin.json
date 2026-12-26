@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dsh-hive",
+  "version": "0.1.0",
+  "description": "Connect an Agent Plugins compatible agent, including OpenViking clients, to DSH Hive Lite for device and task coordination.",
+  "keywords": ["dsh", "hive", "devices", "task-coordination", "mcp", "openviking"]
+}

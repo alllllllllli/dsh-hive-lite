@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "dsh-hive": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/server.mjs"],
+      "env": {
+        "HIVE_SERVER": "${HIVE_SERVER}",
+        "HIVE_ADMIN_KEY": "${HIVE_ADMIN_KEY}"
+      }
+    }
+  }
+}

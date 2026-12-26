@@ -95,6 +95,21 @@ npm run agent
 | `POST` | `/v1/tasks/{id}` | 取消尚未执行的任务，需管理员凭据 |
 | `POST` | `/v1/tasks/{id}/result` | 执行设备提交任务结果 |
 
+## OpenViking / Agent Plugins 接入
+
+仓库的 [`integrations/openviking/`](./integrations/openviking/) 目录提供 Agent Plugins 1.0 插件，可让兼容插件的 Agent（包括连接 OpenViking 的客户端）调用 Hive Lite 的设备与任务接口。它通过本地 stdio MCP 服务连接 Hive Lite，提供设备列表、任务列表、任务详情、任务派发和排队任务取消工具。
+
+在 Agent 宿主的插件环境中配置：
+
+```text
+HIVE_SERVER=https://你的蜂巢服务地址
+HIVE_ADMIN_KEY=你的蜂巢管理员密钥
+```
+
+然后按该客户端支持的 Agent Plugins 方式安装 `integrations/openviking/`。管理员密钥只应保存在宿主的环境变量或密钥配置中。派发任务会让目标设备上的 Harness 在它配置的工作区执行，因此宿主应保留自身的操作确认策略。
+
+OpenViking 继续负责记忆、上下文和资源检索，Hive Lite 负责跨设备状态和任务派发。两者分别配置，各自的服务地址和凭据不会互相替代。
+
 ## 当前限制与安全说明
 
 当前版本适合本机试用和代码评估。它还不适合直接暴露给不受信任的网络。
