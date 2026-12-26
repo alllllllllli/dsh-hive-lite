@@ -1,0 +1,12 @@
+{
+  "name": "dsh-hive-lite",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "agent": "node agent.js",
+    "enroll": "node enroll.js"
+  }
+}

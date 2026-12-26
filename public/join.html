@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join DSH Hive Lite</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#e7eaf1;background:#10141c}body{max-width:560px;margin:40px auto;padding:20px}.card{background:#191f2a;border:1px solid #2a3342;border-radius:14px;padding:22px}input,button{display:block;width:100%;font:inherit;color:inherit;background:#111722;border:1px solid #344052;border-radius:8px;padding:12px;margin:12px 0}button{cursor:pointer;background:#354fba;border-color:#4965d6}.muted{color:#99a2b3;overflow-wrap:anywhere}.error{color:#ff9c9c}code{overflow-wrap:anywhere}
+</style>
+<body><main class="card"><h1>Join DSH Hive Lite</h1><p>Enter the one-time pairing code from your hive dashboard.</p><form id="form"><input id="code" autocomplete="one-time-code" placeholder="Pairing code" required><input id="name" autocomplete="name" placeholder="Device name" required><button>Join hive</button></form><p id="status" class="muted"></p></main>
+<script>
+const form=document.querySelector('#form'),status=document.querySelector('#status');
+form.onsubmit=async event=>{event.preventDefault();status.className='muted';status.textContent='Joining...';try{const response=await fetch('/v1/devices/enroll',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:document.querySelector('#code').value.trim(),name:document.querySelector('#name').value.trim(),platform:navigator.userAgent.slice(0,40),capabilities:['browser:controller']})});const data=await response.json();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);localStorage.setItem('dsh-hive-lite-device',JSON.stringify({id:data.id,credential:data.credential,server:location.origin}));form.hidden=true;status.innerHTML=`Device enrolled. Credential saved in this browser on this device.<br><code>${data.id}</code><br>Use the dashboard at <a href="/">/</a> to dispatch tasks.`}catch(error){status.className='error';status.textContent=error.message}};
+</script></body></html>

@@ -1,0 +1,15 @@
+# Local state and credentials
+data/
+device-credential.json
+*.credential.json
+.env
+.env.*
+!.env.example
+
+# Node.js and editor output
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

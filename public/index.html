@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSH Hive Lite</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#e7eaf1;background:#10141c}*{box-sizing:border-box}body{margin:0 auto;padding:28px;max-width:980px}h1{margin:0;font-size:25px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.muted{color:#99a2b3}.panel{background:#191f2a;border:1px solid #2a3342;border-radius:12px;padding:18px;margin:14px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input,textarea,button,select{font:inherit;border-radius:8px;border:1px solid #344052;padding:10px;background:#111722;color:inherit}input{min-width:250px}textarea{width:100%;min-height:78px;resize:vertical}button{cursor:pointer;background:#354fba;border-color:#4965d6}button.secondary{background:#222b38;border-color:#384456}.device,.task{padding:12px 0;border-top:1px solid #293240}.pill{font-size:12px;border-radius:99px;padding:2px 9px;background:#283443}.online{color:#7de0a4}.offline{color:#ffbd78}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;color:#c6cfdd}.error{color:#ff9c9c}small{color:#99a2b3}@media(max-width:600px){body{padding:16px}input{min-width:0;flex:1}}
+</style>
+<body>
+<header><h1>DSH Hive Lite</h1><span id="status" class="muted">Enter admin key to connect</span></header>
+<section class="panel"><div class="row"><input id="key" type="password" autocomplete="off" placeholder="Admin key"><button id="connect">Connect</button><button id="pair" class="secondary">Create pairing code</button></div><p id="pairResult" class="muted"></p></section>
+<section class="panel"><h2>Devices</h2><div id="devices" class="muted">Connect to load devices</div></section>
+<section class="panel"><h2>Dispatch task</h2><div class="row"><select id="device" aria-label="Select device"></select></div><p><textarea id="prompt" placeholder="Describe the task for this device"></textarea></p><button id="dispatch">Create task</button><div id="taskResult"></div></section>
+<section class="panel"><h2>Recent tasks</h2><div id="tasks" class="muted">Connect to load tasks</div></section>
+<script>
+const key=document.querySelector('#key'),statusEl=document.querySelector('#status'),devicesEl=document.querySelector('#devices'),deviceSelect=document.querySelector('#device');
+let devices=[];const auth=()=>({authorization:`Bearer ${key.value}`});
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{...auth(),...(options.body?{'content-type':'application/json'}:{}),...options.headers}});const data=await response.json();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);return data}
+function showError(error){statusEl.textContent=error.message;statusEl.className='error'}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderDevices(){devicesEl.innerHTML=devices.length?devices.map(d=>`<div class="device"><strong>${escapeHtml(d.name)}</strong> <span class="pill ${d.online?'online':'offline'}">${d.online?'online':'offline'}</span><small> ${escapeHtml(d.platform)} | ${escapeHtml(d.id)}</small><div><small>Capabilities: ${escapeHtml((d.capabilities||[]).join(', ')||'none')}</small></div><button class="secondary" data-remove="${escapeHtml(d.id)}">Revoke device</button></div>`).join(''):'No devices enrolled';deviceSelect.innerHTML=devices.map(d=>`<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} | ${d.online?'online':'offline'}</option>`).join('');document.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{if(!confirm('Revoke this device credential?'))return;try{await api(`/v1/devices/${button.dataset.remove}`,{method:'DELETE'});await refresh()}catch(error){showError(error)}})}
+async function refresh(){const [data,taskData]=await Promise.all([api('/v1/devices'),api('/v1/tasks')]);devices=data.devices;renderDevices();document.querySelector('#tasks').innerHTML=taskData.tasks.length?taskData.tasks.map(t=>`<div class="task"><strong>${escapeHtml(t.state)}</strong> · ${escapeHtml(t.id)}<small> · ${escapeHtml(devices.find(d=>d.id===t.deviceId)?.name||t.deviceId)}</small><pre>${escapeHtml(t.result||t.prompt)}</pre>${t.state==='queued'?`<button class="secondary" data-cancel="${escapeHtml(t.id)}">Cancel</button>`:''}</div>`).join(''):'No tasks';document.querySelectorAll('[data-cancel]').forEach(button=>button.onclick=async()=>{try{await api(`/v1/tasks/${button.dataset.cancel}`,{method:'POST'});await refresh()}catch(error){showError(error)}});statusEl.className='muted';statusEl.textContent=`Connected | ${devices.length} device(s)`}
+document.querySelector('#connect').onclick=()=>refresh().catch(showError);
+document.querySelector('#pair').onclick=async()=>{try{const data=await api('/v1/pairing-codes',{method:'POST'});document.querySelector('#pairResult').textContent=`Code ${data.code} | valid for ${data.expiresInSeconds} seconds`;await refresh()}catch(error){showError(error)}};
+document.querySelector('#dispatch').onclick=async()=>{try{const prompt=document.querySelector('#prompt').value.trim();if(!deviceSelect.value||!prompt)throw new Error('Select a device and enter a task');const {task}=await api('/v1/tasks',{method:'POST',body:JSON.stringify({deviceId:deviceSelect.value,prompt})});document.querySelector('#taskResult').innerHTML=`<div class="task">Task ${escapeHtml(task.id)} | ${escapeHtml(task.state)}<pre>${escapeHtml(task.prompt)}</pre></div>`;document.querySelector('#prompt').value=''}catch(error){showError(error)}};
+setInterval(()=>{if(key.value)refresh().catch(showError)},12000);
+</script>
+</body>
+</html>
