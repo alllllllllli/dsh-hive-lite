@@ -187,7 +187,11 @@ function endSession(message = '已断开连接，管理员密钥已清除。') {
 }
 function reportError(element, error, attemptSession) {
   if (attemptSession !== session) return;
-  if (error.status === 401) endSession(error.message);
+  if (error.status === 401) {
+    endSession(error.message);
+    feedback($('#connectionResult'), error.message, 'error');
+    feedback($('#status'), '连接失败', 'error');
+  }
   feedback(element, error.message, 'error');
 }
 async function refresh() {
