@@ -2,6 +2,7 @@ import http from 'node:http';
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { getOpenVikingSettings, saveOpenVikingSettings, testOpenVikingConnection } from './integrations/openviking/settings.mjs';
 
 const port = Number(process.env.PORT || 8790);
 const adminKey = process.env.HIVE_ADMIN_KEY;
@@ -15,7 +16,28 @@ const persist = async () => { await mkdir(dirname(dbPath), { recursive: true });
 const hash = value => createHash('sha256').update(value).digest('hex');
 const same = (a, b) => { const x = Buffer.from(String(a)); const y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 const json = (res, status, body) => { const data = JSON.stringify(body); res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(data) }); res.end(data); };
-const readBody = req => new Promise((resolveBody, reject) => { let raw = ''; req.on('data', chunk => { raw += chunk; if (raw.length > 65536) reject(Object.assign(new Error('Request too large'), { status: 413 })); }); req.on('end', () => { try { resolveBody(raw ? JSON.parse(raw) : {}); } catch { reject(Object.assign(new Error('Invalid JSON'), { status: 400 })); } }); req.on('error', reject); });
+const readBody = req => new Promise((resolveBody, reject) => {
+  let raw = '', settled = false;
+  const fail = error => { if (!settled) { settled = true; reject(error); } };
+  req.on('data', chunk => {
+    if (settled) return;
+    raw += chunk;
+    if (Buffer.byteLength(raw) > 65536) {
+      raw = '';
+      fail(Object.assign(new Error('Request too large'), { status: 413 }));
+    }
+  });
+  req.on('end', () => {
+    if (settled) return;
+    try {
+      const body = raw ? JSON.parse(raw) : {};
+      settled = true;
+      resolveBody(body);
+    }
+    catch { fail(Object.assign(new Error('Invalid JSON'), { status: 400 })); }
+  });
+  req.on('error', fail);
+});
 const publicDevice = d => ({ id: d.id, name: d.name, platform: d.platform, capabilities: d.capabilities, online: Date.now() - d.lastSeen < 45000, lastSeen: d.lastSeen });
 const enrollmentAttempts = new Map();
 const server = http.createServer(async (req, res) => {
@@ -32,10 +54,29 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(page);
     }
-    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (req.method === 'GET' && url.pathname === '/openviking') {
+      const page = await readFile(new URL('./public/openviking.html', import.meta.url));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(page);
+    }
+    const authorization = req.headers.authorization || '';
+    const token = authorization.replace(/^Bearer\s+/i, '');
     const isAdmin = same(token, adminKey);
     const tokenHash = hash(token);
     const device = Object.values(state.devices).find(d => same(tokenHash, d.tokenHash));
+    const openVikingPath = '/v1/integrations/openviking';
+    const isOpenVikingAdmin = /^Bearer\s+\S+$/i.test(authorization) && isAdmin;
+    if (url.pathname === openVikingPath && ['GET', 'PUT'].includes(req.method)) {
+      if (!isOpenVikingAdmin) return json(res, device ? 403 : 401, { error: device ? 'admin-required' : 'unauthorized' });
+      if (req.method === 'GET') return json(res, 200, await getOpenVikingSettings());
+      const body = await readBody(req);
+      return json(res, 200, await saveOpenVikingSettings(body));
+    }
+    if (req.method === 'POST' && url.pathname === `${openVikingPath}/test`) {
+      if (!isOpenVikingAdmin) return json(res, device ? 403 : 401, { error: device ? 'admin-required' : 'unauthorized' });
+      const body = await readBody(req);
+      return json(res, 200, await testOpenVikingConnection(body));
+    }
     if (req.method === 'POST' && url.pathname === '/v1/pairing-codes') {
       if (!isAdmin) return json(res, 401, { error: 'unauthorized' });
       const code = randomBytes(4).toString('hex').toUpperCase();

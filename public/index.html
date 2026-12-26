@@ -1,29 +1,351 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DSH Hive Lite</title>
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>协作控制台 · DSH Hive Lite</title>
 <style>
-:root{font:15px/1.5 system-ui,sans-serif;color:#e7eaf1;background:#10141c}*{box-sizing:border-box}body{margin:0 auto;padding:28px;max-width:980px}h1{margin:0;font-size:25px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.muted{color:#99a2b3}.panel{background:#191f2a;border:1px solid #2a3342;border-radius:12px;padding:18px;margin:14px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input,textarea,button,select{font:inherit;border-radius:8px;border:1px solid #344052;padding:10px;background:#111722;color:inherit}input{min-width:250px}textarea{width:100%;min-height:78px;resize:vertical}button{cursor:pointer;background:#354fba;border-color:#4965d6}button.secondary{background:#222b38;border-color:#384456}.device,.task{padding:12px 0;border-top:1px solid #293240}.pill{font-size:12px;border-radius:99px;padding:2px 9px;background:#283443}.online{color:#7de0a4}.offline{color:#ffbd78}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;color:#c6cfdd}.error{color:#ff9c9c}small{color:#99a2b3}@media(max-width:600px){body{padding:16px}input{min-width:0;flex:1}}
+:root{font:14px/1.65 Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#edf0fa;background:#090d17;color-scheme:dark;--muted:#a0abc2;--line:#293249}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0,rgba(105,74,217,.16),transparent 45%)}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);line-height:1.3;letter-spacing:-.7px}h2{font-size:18px}h3{font-size:14px}a{color:#acbaff;text-decoration:none}a:hover{text-decoration:underline}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #374360;border-radius:10px;touch-action:manipulation}input,select,textarea{width:100%;min-width:0;padding:11px 12px;background:#0c1220}input::placeholder,textarea::placeholder{color:#78869f}textarea{resize:vertical;min-height:145px}button{min-height:44px;padding:10px 16px;font-weight:600;background:linear-gradient(115deg,#526ee2,#7954d5);border-color:#8290f0;cursor:pointer;white-space:normal}button:hover:enabled{filter:brightness(1.12)}button:disabled{cursor:not-allowed;opacity:.48}.secondary{background:#1a2338;border-color:#36425e}.danger{background:#321c2c;border-color:#704052;color:#ffbac4}.small{min-height:36px;padding:6px 12px;font-size:12px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9aabff;outline-offset:3px}[hidden]{display:none!important}label{display:block;margin-bottom:6px;font-size:13px;color:#c2cbe0}.shell{max-width:1180px;padding:0 28px 40px;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px;color:#f0f2ff;font-size:18px;font-weight:800;letter-spacing:1px}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #8d91ff;border-radius:10px;background:linear-gradient(135deg,#587bf3,#874bd8);font-size:16px}.brand small{font-size:11px;font-weight:500;letter-spacing:.3px;color:var(--muted);border-left:1px solid var(--line);padding-left:12px}.nav{display:flex;flex-wrap:wrap;gap:6px}.nav a{padding:8px 12px;border-radius:9px;font-size:13px;color:#bac4da}.nav a[aria-current]{color:#d8dfff;background:#222b48}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:30px 0 22px;flex-wrap:wrap}.heading p{color:var(--muted);margin-top:8px}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:700;color:#a597f1;margin-bottom:8px}.connection-pill{border:1px solid var(--line);background:#141b2b;border-radius:99px;padding:6px 12px;font-size:12px;max-width:100%;overflow-wrap:anywhere}.panel{min-width:0;background:linear-gradient(145deg,#171e30,#121928);border:1px solid var(--line);border-radius:17px;padding:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.muted,.help{color:var(--muted)}.help{font-size:12px;margin-top:8px;overflow-wrap:anywhere}.feedback{font-size:13px;overflow-wrap:anywhere;min-height:22px;margin-top:10px;color:var(--muted)}[data-tone="error"]{color:#ffabb8}[data-tone="success"]{color:#78e4b4}[data-tone="loading"]{color:#b8b0ff}.auth-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.auth-field{flex:1 1 300px;min-width:0}.row,.auth-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.stat{padding:16px 20px;background:#101828;border:1px solid var(--line);border-radius:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;margin-top:4px;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.pair-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#101627;border:1px dashed #515584;border-radius:11px;padding:15px;margin-top:14px}.pair-code{font:700 clamp(23px,5vw,30px)/1.3 Consolas,monospace;letter-spacing:3px;color:#c0b7ff;overflow-wrap:anywhere}.pair-clock{font-size:12px;font-variant-numeric:tabular-nums;color:#b4bfda;margin-top:5px}.empty{border:1px dashed #343f57;border-radius:11px;padding:24px 16px;text-align:center;color:var(--muted);font-size:13px}.device-list,.task-list{display:grid;gap:10px}.device-card,.task-card{min-width:0;border:1px solid #303a52;border-radius:12px;background:#0f1625;padding:15px}.item-heading,.device-bottom,.form-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.device-name,.task-device{overflow-wrap:anywhere;min-width:0}.badge{display:inline-flex;border-radius:99px;padding:3px 9px;background:#232d44;color:#bac8e5;font-size:11px;line-height:1.7;flex-shrink:0}.badge[data-state="online"],.badge[data-state="done"]{background:#18372f;color:#8ae3ba}.badge[data-state="running"]{background:#29264d;color:#bcb0ff}.badge[data-state="offline"],.badge[data-state="queued"]{background:#3c3022;color:#f2ce91}.badge[data-state="failed"]{background:#422331;color:#ffb4c3}.meta{color:#9ba8c0;font-size:12px;overflow-wrap:anywhere;margin-top:7px}.device-bottom{margin-top:10px}.device-id{font:11px/1.6 Consolas,monospace;color:#8695b3;overflow-wrap:anywhere;min-width:0}.field{margin-bottom:15px}.form-footer small{color:var(--muted)}.task-section{margin-top:16px}.task-prompt{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;font-size:13px}.task-card details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.task-card summary{cursor:pointer;color:#b8bcff;font-size:13px}.task-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font:12px/1.7 Consolas,"Microsoft YaHei",monospace;margin:10px 0 0;background:#090f1b;border-radius:8px;padding:12px}.task-actions{margin-top:12px}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8491aa;font-size:12px;margin-top:24px}.loading::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid #615c8c;border-top-color:#b7aeff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loading::before{animation:none}}@media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.shell{padding:0 18px 28px}.panel{padding:18px}.heading{margin-top:24px}}@media(max-width:420px){.shell{padding-left:12px;padding-right:12px}.topbar{gap:12px;padding:17px 0}.nav{width:100%}.nav a{padding:7px 10px}.panel{padding:16px;border-radius:13px}.stat{padding:12px 10px}.stat strong{font-size:23px}.stats{gap:8px}.auth-actions{width:100%}.auth-actions button{flex:1}.brand small{font-size:10px}.pair-code{letter-spacing:2px}}
 </style>
+</head>
 <body>
-<header><h1>DSH Hive Lite</h1><span id="status" class="muted">Enter admin key to connect</span></header>
-<section class="panel"><div class="row"><input id="key" type="password" autocomplete="off" placeholder="Admin key"><button id="connect">Connect</button><button id="pair" class="secondary">Create pairing code</button></div><p id="pairResult" class="muted"></p></section>
-<section class="panel"><h2>Devices</h2><div id="devices" class="muted">Connect to load devices</div></section>
-<section class="panel"><h2>Dispatch task</h2><div class="row"><select id="device" aria-label="Select device"></select></div><p><textarea id="prompt" placeholder="Describe the task for this device"></textarea></p><button id="dispatch">Create task</button><div id="taskResult"></div></section>
-<section class="panel"><h2>Recent tasks</h2><div id="tasks" class="muted">Connect to load tasks</div></section>
+<div class="shell">
+<header class="topbar"><a class="brand" href="/" aria-label="DSH Hive Lite 控制台"><span class="brand-mark" aria-hidden="true">D</span>DSH Hive Lite</a><nav class="nav" aria-label="主导航"><a href="/" aria-current="page">控制台</a><a href="/join">加入设备 ↗</a><a href="/openviking">OpenViking ↗</a></nav></header>
+<main>
+<div class="heading"><div><div class="eyebrow">HIVE WORKSPACE</div><h1>协作控制台</h1><p>连接设备，派发任务，查看执行结果。</p></div><span id="status" class="connection-pill" role="status">等待连接</span></div>
+<section class="panel" aria-labelledby="connectionTitle"><div class="section-head"><h2 id="connectionTitle">连接 Hive</h2><span class="muted">管理员访问</span></div><form id="connectForm" autocomplete="off"><div class="auth-row"><div class="auth-field"><label for="key">Hive 管理员密钥</label><input id="key" name="hive-admin-key" type="password" autocomplete="off" spellcheck="false" placeholder="输入管理员密钥" required aria-describedby="keyHelp"></div><div class="auth-actions"><button id="connect" type="submit">连接控制台</button><button id="disconnect" type="button" class="secondary" hidden>断开连接</button></div></div><p id="keyHelp" class="help">密钥仅保留在本页内存中，页面重新打开后需再次连接。</p><p id="connectionResult" class="feedback" role="status" aria-live="polite">连接后读取设备与最近任务。</p></form></section>
+<section class="stats" aria-label="当前 Hive 概况"><div class="stat"><span>在线设备</span><strong id="onlineCount">—</strong></div><div class="stat"><span>执行中</span><strong id="runningCount">—</strong></div><div class="stat"><span>排队中</span><strong id="queuedCount">—</strong></div></section>
+<div class="workspace"><div class="stack">
+<section class="panel" aria-labelledby="devicesTitle"><div class="section-head"><h2 id="devicesTitle">设备</h2><button id="refresh" type="button" class="secondary small" disabled>刷新状态</button></div><p id="devicesEmpty" class="empty">连接 Hive 后查看设备。</p><div id="devices" class="device-list" aria-busy="false"></div><p id="refreshNote" class="help" role="status">连接期间每 12 秒更新状态。</p><p id="deviceResult" class="feedback" role="status"></p></section>
+<section class="panel" aria-labelledby="pairTitle"><div class="section-head"><h2 id="pairTitle">配对新设备</h2><a href="/join">打开加入页面 ↗</a></div><p class="muted">生成单次配对码，在目标浏览器或执行 Agent 中使用。</p><div class="row" style="margin-top:14px"><button id="pair" type="button" class="secondary" disabled>生成配对码</button></div><div id="pairBox" class="pair-box" hidden><div><div id="pairCode" class="pair-code"></div><div id="pairCountdown" class="pair-clock" role="timer" aria-live="off"></div></div><button id="copyPair" type="button" class="secondary small">复制配对码</button></div><p id="pairResult" class="feedback" role="status">连接 Hive 后可生成配对码。</p></section>
+</div><section class="panel" aria-labelledby="dispatchTitle"><div class="section-head"><h2 id="dispatchTitle">派发任务</h2><span class="badge">执行 Agent</span></div><form id="dispatchForm"><div class="field"><label for="device">目标设备</label><select id="device" required disabled aria-describedby="deviceHelp"><option value="">连接后选择执行设备</option></select><p id="deviceHelp" class="help">浏览器控制端会在列表中禁选。任务需要目标设备运行已配置本地 Harness 的执行 Agent。</p></div><div class="field"><label for="prompt">任务内容</label><textarea id="prompt" maxlength="20000" placeholder="描述需要在目标设备上完成的任务…" required aria-describedby="promptHelp"></textarea><p id="promptHelp" class="help">离线执行设备的任务将排队，待 Agent 上线领取。</p></div><div class="form-footer"><small><span id="promptCount">0</span> / 20,000</small><button id="dispatch" type="submit" disabled>派发任务 →</button></div></form><p id="taskResult" class="feedback" role="status"></p></section></div>
+<section class="panel task-section" aria-labelledby="tasksTitle"><div class="section-head"><h2 id="tasksTitle">最近任务</h2><span id="taskCount" class="muted">等待连接</span></div><p id="tasksEmpty" class="empty">连接 Hive 后查看任务与执行结果。</p><div id="tasks" class="task-list" aria-busy="false"></div><p id="taskActionResult" class="feedback" role="status"></p></section>
+</main><footer class="footer"><span>DSH Hive Lite</span><a href="/join">查看浏览器与执行 Agent 能力说明 ↗</a></footer>
+</div>
 <script>
-const key=document.querySelector('#key'),statusEl=document.querySelector('#status'),devicesEl=document.querySelector('#devices'),deviceSelect=document.querySelector('#device');
-let devices=[];const auth=()=>({authorization:`Bearer ${key.value}`});
-async function api(path,options={}){const response=await fetch(path,{...options,headers:{...auth(),...(options.body?{'content-type':'application/json'}:{}),...options.headers}});const data=await response.json();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);return data}
-function showError(error){statusEl.textContent=error.message;statusEl.className='error'}
-function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderDevices(){devicesEl.innerHTML=devices.length?devices.map(d=>`<div class="device"><strong>${escapeHtml(d.name)}</strong> <span class="pill ${d.online?'online':'offline'}">${d.online?'online':'offline'}</span><small> ${escapeHtml(d.platform)} | ${escapeHtml(d.id)}</small><div><small>Capabilities: ${escapeHtml((d.capabilities||[]).join(', ')||'none')}</small></div><button class="secondary" data-remove="${escapeHtml(d.id)}">Revoke device</button></div>`).join(''):'No devices enrolled';deviceSelect.innerHTML=devices.map(d=>`<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} | ${d.online?'online':'offline'}</option>`).join('');document.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{if(!confirm('Revoke this device credential?'))return;try{await api(`/v1/devices/${button.dataset.remove}`,{method:'DELETE'});await refresh()}catch(error){showError(error)}})}
-async function refresh(){const [data,taskData]=await Promise.all([api('/v1/devices'),api('/v1/tasks')]);devices=data.devices;renderDevices();document.querySelector('#tasks').innerHTML=taskData.tasks.length?taskData.tasks.map(t=>`<div class="task"><strong>${escapeHtml(t.state)}</strong> · ${escapeHtml(t.id)}<small> · ${escapeHtml(devices.find(d=>d.id===t.deviceId)?.name||t.deviceId)}</small><pre>${escapeHtml(t.result||t.prompt)}</pre>${t.state==='queued'?`<button class="secondary" data-cancel="${escapeHtml(t.id)}">Cancel</button>`:''}</div>`).join(''):'No tasks';document.querySelectorAll('[data-cancel]').forEach(button=>button.onclick=async()=>{try{await api(`/v1/tasks/${button.dataset.cancel}`,{method:'POST'});await refresh()}catch(error){showError(error)}});statusEl.className='muted';statusEl.textContent=`Connected | ${devices.length} device(s)`}
-document.querySelector('#connect').onclick=()=>refresh().catch(showError);
-document.querySelector('#pair').onclick=async()=>{try{const data=await api('/v1/pairing-codes',{method:'POST'});document.querySelector('#pairResult').textContent=`Code ${data.code} | valid for ${data.expiresInSeconds} seconds`;await refresh()}catch(error){showError(error)}};
-document.querySelector('#dispatch').onclick=async()=>{try{const prompt=document.querySelector('#prompt').value.trim();if(!deviceSelect.value||!prompt)throw new Error('Select a device and enter a task');const {task}=await api('/v1/tasks',{method:'POST',body:JSON.stringify({deviceId:deviceSelect.value,prompt})});document.querySelector('#taskResult').innerHTML=`<div class="task">Task ${escapeHtml(task.id)} | ${escapeHtml(task.state)}<pre>${escapeHtml(task.prompt)}</pre></div>`;document.querySelector('#prompt').value=''}catch(error){showError(error)}};
-setInterval(()=>{if(key.value)refresh().catch(showError)},12000);
+'use strict';
+const $ = selector => document.querySelector(selector);
+const keyInput = $('#key'), deviceSelect = $('#device'), promptInput = $('#prompt');
+const deviceNodes = new Map(), taskNodes = new Map(), optionNodes = new Map();
+const busyDevices = new Set(), busyTasks = new Set();
+let adminKey = '', session = 0, connected = false, connecting = false, refreshing = false;
+let dispatching = false, pairing = false, devices = [], tasks = [], pairCode = '', pairExpiresAt = 0;
+
+function feedback(element, message, tone = '') {
+  element.textContent = message;
+  element.dataset.tone = tone;
+  element.classList.toggle('loading', tone === 'loading');
+}
+async function api(path, options = {}) {
+  if (!adminKey) throw new Error('请先输入管理员密钥连接 Hive。');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(path, {
+      ...options,
+      headers: { authorization: 'Bearer ' + adminKey, ...(options.body ? { 'content-type': 'application/json' } : {}) },
+      credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: controller.signal
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error('服务器响应格式无效（HTTP ' + response.status + '）。'); }
+    if (!response.ok) {
+      const error = new Error(typeof data.error === 'string' ? data.error : '请求失败（HTTP ' + response.status + '）。');
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('请求超时，请检查 Hive 服务后重试。');
+    if (error instanceof TypeError) throw new Error('无法连接 Hive，请检查网络与服务状态。');
+    throw error;
+  } finally { clearTimeout(timeout); }
+}
+function browserOnly(device) {
+  const capabilities = Array.isArray(device.capabilities) ? device.capabilities : [];
+  return capabilities.length > 0 && capabilities.every(capability => capability === 'browser:controller');
+}
+function updateControls() {
+  $('#connect').disabled = connecting || refreshing;
+  keyInput.disabled = connecting;
+  $('#connect').textContent = connecting ? '连接中…' : connected ? '重新连接' : '连接控制台';
+  $('#disconnect').hidden = !connected;
+  $('#refresh').disabled = !connected || refreshing;
+  $('#refresh').textContent = refreshing ? '更新中…' : '刷新状态';
+  $('#pair').disabled = !connected || pairing;
+  $('#pair').textContent = pairing ? '生成中…' : pairCode ? '重新生成配对码' : '生成配对码';
+  deviceSelect.disabled = !connected || dispatching;
+  $('#dispatch').disabled = !connected || dispatching || !devices.some(device => !browserOnly(device));
+  $('#dispatch').textContent = dispatching ? '派发中…' : '派发任务 →';
+  for (const [id, node] of deviceNodes) node.querySelector('[data-remove]').disabled = !connected || busyDevices.has(id);
+  for (const [id, node] of taskNodes) node.querySelector('[data-cancel]').disabled = !connected || busyTasks.has(id);
+}
+// Keep existing elements during polling to preserve focus and expanded results.
+function reconcile(container, items, nodes, create, update) {
+  const ids = new Set(items.map(item => item.id));
+  for (const [id, node] of nodes) {
+    if (!ids.has(id)) { node.remove(); nodes.delete(id); }
+  }
+  items.forEach((item, index) => {
+    let node = nodes.get(item.id);
+    if (!node) { node = create(); nodes.set(item.id, node); }
+    update(node, item);
+    if (container.children[index] !== node) container.insertBefore(node, container.children[index] || null);
+  });
+}
+function timeLabel(value) {
+  if (!value) return '暂无记录';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '时间未知' : date.toLocaleString('zh-CN', { hour12: false });
+}
+function renderDevices() {
+  reconcile($('#devices'), devices, deviceNodes, () => {
+    const card = document.createElement('article');
+    card.className = 'device-card';
+    card.innerHTML = '<div class="item-heading"><h3 class="device-name"></h3><span class="badge device-state"></span></div><p class="meta capabilities"></p><p class="meta last-seen"></p><div class="device-bottom"><span class="device-id"></span><button type="button" class="danger small" data-remove>撤销设备</button></div>';
+    return card;
+  }, (card, device) => {
+    card.querySelector('.device-name').textContent = device.name || '未命名设备';
+    const badge = card.querySelector('.device-state');
+    badge.textContent = device.online ? '在线' : '离线';
+    badge.dataset.state = device.online ? 'online' : 'offline';
+    card.querySelector('.capabilities').textContent = browserOnly(device) ? '浏览器控制端 · 无执行 Agent' : '能力 ' + (Array.isArray(device.capabilities) ? device.capabilities.join(' · ') || '尚未上报' : '尚未上报');
+    card.querySelector('.last-seen').textContent = (device.platform || '平台未知') + ' · 最近在线 ' + timeLabel(device.lastSeen);
+    card.querySelector('.device-id').textContent = device.id;
+    const button = card.querySelector('[data-remove]');
+    button.dataset.remove = device.id;
+    button.textContent = busyDevices.has(device.id) ? '撤销中…' : '撤销设备';
+  });
+  $('#devicesEmpty').hidden = devices.length > 0;
+  $('#devicesEmpty').textContent = '还没有设备。生成配对码，添加浏览器或执行 Agent。';
+  const selected = deviceSelect.value;
+  deviceSelect.options[0].textContent = devices.some(device => !browserOnly(device)) ? '请选择执行设备' : devices.length ? '暂无可执行任务的 Agent' : '请先配对执行设备';
+  const ids = new Set(devices.map(device => device.id));
+  for (const [id, option] of optionNodes) {
+    if (!ids.has(id)) { option.remove(); optionNodes.delete(id); }
+  }
+  devices.forEach((device, index) => {
+    let option = optionNodes.get(device.id);
+    if (!option) { option = document.createElement('option'); option.value = device.id; optionNodes.set(device.id, option); }
+    option.disabled = browserOnly(device);
+    option.textContent = (device.name || '未命名设备') + ' · ' + (device.online ? '在线' : '离线') + (option.disabled ? ' · 浏览器，无执行 Agent' : '');
+    if (deviceSelect.options[index + 1] !== option) deviceSelect.insertBefore(option, deviceSelect.options[index + 1] || null);
+  });
+  deviceSelect.value = devices.some(device => device.id === selected && !browserOnly(device)) ? selected : '';
+}
+function renderTasks() {
+  const states = { queued: '排队中', running: '执行中', done: '已完成', failed: '执行失败', cancelled: '已取消' };
+  reconcile($('#tasks'), tasks, taskNodes, () => {
+    const card = document.createElement('article');
+    card.className = 'task-card';
+    card.innerHTML = '<div class="item-heading"><strong class="task-device"></strong><span class="badge task-state"></span></div><p class="meta task-meta"></p><p class="task-prompt"></p><details class="result-details"><summary>查看执行结果</summary><pre class="task-output"></pre></details><p class="meta task-pending"></p><div class="task-actions"><button type="button" class="secondary small" data-cancel>取消排队</button></div>';
+    return card;
+  }, (card, task) => {
+    card.querySelector('.task-device').textContent = devices.find(device => device.id === task.deviceId)?.name || task.deviceId || '设备未知';
+    const badge = card.querySelector('.task-state');
+    badge.textContent = states[task.state] || task.state || '状态未知';
+    badge.dataset.state = task.state;
+    card.querySelector('.task-meta').textContent = timeLabel(task.createdAt) + ' · ' + task.id;
+    card.querySelector('.task-prompt').textContent = task.prompt || '任务内容为空。';
+    const hasResult = task.result !== undefined && task.result !== null;
+    card.querySelector('.result-details').hidden = !hasResult;
+    const output = card.querySelector('.task-output');
+    const result = hasResult ? String(task.result) || '执行已结束，返回内容为空。' : '';
+    if (output.textContent !== result) output.textContent = result;
+    const pending = card.querySelector('.task-pending');
+    pending.hidden = hasResult;
+    pending.textContent = task.state === 'queued' ? '等待执行 Agent 领取任务。' : task.state === 'running' ? 'Agent 正在执行，等待结果回传。' : task.state === 'cancelled' ? '任务已取消。' : '尚无执行结果。';
+    card.querySelector('.task-actions').hidden = task.state !== 'queued';
+    const button = card.querySelector('[data-cancel]');
+    button.dataset.cancel = task.id;
+    button.textContent = busyTasks.has(task.id) ? '取消中…' : '取消排队';
+  });
+  $('#tasksEmpty').hidden = tasks.length > 0;
+  $('#tasksEmpty').textContent = '还没有任务。选择执行设备，派发第一项任务。';
+  $('#taskCount').textContent = tasks.length + ' 项 · 最多显示最近 100 项';
+  $('#onlineCount').textContent = devices.filter(device => device.online).length;
+  $('#runningCount').textContent = tasks.filter(task => task.state === 'running').length;
+  $('#queuedCount').textContent = tasks.filter(task => task.state === 'queued').length;
+}
+function endSession(message = '已断开连接，管理员密钥已清除。') {
+  session += 1;
+  adminKey = '';
+  keyInput.value = '';
+  connected = false;
+  connecting = false;
+  pairCode = '';
+  pairExpiresAt = 0;
+  $('#pairBox').hidden = true;
+  feedback($('#pairResult'), '连接 Hive 后可生成配对码。');
+  feedback($('#status'), '等待连接');
+  feedback($('#connectionResult'), message);
+  feedback($('#refreshNote'), '当前显示上次读取的数据，重新连接后更新。');
+  updateControls();
+}
+function reportError(element, error, attemptSession) {
+  if (attemptSession !== session) return;
+  if (error.status === 401) endSession(error.message);
+  feedback(element, error.message, 'error');
+}
+async function refresh() {
+  if (!connected || refreshing) return;
+  const attemptSession = session;
+  refreshing = true;
+  $('#devices').setAttribute('aria-busy', 'true');
+  $('#tasks').setAttribute('aria-busy', 'true');
+  feedback($('#refreshNote'), '正在读取设备与任务…', 'loading');
+  updateControls();
+  try {
+    const [deviceData, taskData] = await Promise.all([api('/v1/devices'), api('/v1/tasks')]);
+    if (attemptSession !== session) return;
+    if (!Array.isArray(deviceData.devices) || !Array.isArray(taskData.tasks)) throw new Error('设备或任务列表格式无效，请重试。');
+    devices = deviceData.devices;
+    tasks = taskData.tasks;
+    renderDevices();
+    renderTasks();
+    feedback($('#status'), 'Hive 已连接', 'success');
+    feedback($('#refreshNote'), '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' · 每 12 秒自动更新');
+  } catch (error) {
+    reportError($('#refreshNote'), error, attemptSession);
+    if (attemptSession === session) feedback($('#status'), '连接异常', 'error');
+    if (!devices.length) $('#devicesEmpty').textContent = '设备读取失败，请检查连接后刷新。';
+    if (!tasks.length) $('#tasksEmpty').textContent = '任务读取失败，请检查连接后刷新。';
+    throw error;
+  } finally {
+    refreshing = false;
+    $('#devices').setAttribute('aria-busy', 'false');
+    $('#tasks').setAttribute('aria-busy', 'false');
+    updateControls();
+  }
+}
+$('#connectForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (connecting || refreshing) return;
+  const candidate = keyInput.value.trim();
+  if (!candidate) { feedback($('#connectionResult'), '请输入管理员密钥。', 'error'); keyInput.focus(); return; }
+  const attemptSession = ++session;
+  adminKey = candidate;
+  connected = true;
+  connecting = true;
+  feedback($('#connectionResult'), '正在验证密钥并读取控制台…', 'loading');
+  feedback($('#status'), '连接中…', 'loading');
+  updateControls();
+  try {
+    await refresh();
+    if (attemptSession !== session) return;
+    keyInput.value = '';
+    keyInput.placeholder = '更换密钥时在此输入';
+    feedback($('#connectionResult'), '连接成功。密钥仅在本页内存中使用。', 'success');
+  } catch (error) {
+    if (attemptSession === session) { endSession(error.message); feedback($('#connectionResult'), error.message, 'error'); feedback($('#status'), '连接失败', 'error'); }
+  } finally { connecting = false; updateControls(); }
+});
+$('#disconnect').addEventListener('click', () => endSession());
+$('#refresh').addEventListener('click', () => refresh().catch(() => {}));
+function updateCountdown() {
+  if (!pairCode) return;
+  const seconds = Math.max(0, Math.ceil((pairExpiresAt - Date.now()) / 1000));
+  $('#pairCountdown').textContent = seconds ? '剩余 ' + String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0') + ' · 单次有效' : '配对码已过期，请重新生成';
+  $('#copyPair').disabled = seconds === 0;
+}
+$('#pair').addEventListener('click', async () => {
+  if (!connected || pairing) return;
+  const attemptSession = session;
+  pairing = true;
+  feedback($('#pairResult'), '正在生成配对码…', 'loading');
+  updateControls();
+  try {
+    const data = await api('/v1/pairing-codes', { method: 'POST' });
+    if (attemptSession !== session) return;
+    if (typeof data.code !== 'string' || !Number.isFinite(data.expiresInSeconds) || data.expiresInSeconds <= 0) throw new Error('配对码响应格式无效，请重新生成。');
+    pairCode = data.code;
+    pairExpiresAt = Date.now() + data.expiresInSeconds * 1000;
+    $('#pairCode').textContent = pairCode;
+    $('#pairBox').hidden = false;
+    updateCountdown();
+    feedback($('#pairResult'), '将配对码交给目标设备，成功配对后该码即失效。', 'success');
+  } catch (error) { reportError($('#pairResult'), error, attemptSession); }
+  finally { pairing = false; updateControls(); }
+});
+$('#copyPair').addEventListener('click', async () => {
+  if (!pairCode || Date.now() >= pairExpiresAt) { updateCountdown(); return; }
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard-unavailable');
+    await navigator.clipboard.writeText(pairCode);
+    feedback($('#pairResult'), '配对码已复制。', 'success');
+  } catch { feedback($('#pairResult'), '复制失败，请选中上方配对码手动复制。', 'error'); }
+});
+$('#dispatchForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!connected || dispatching) return;
+  const selectedDevice = devices.find(device => device.id === deviceSelect.value);
+  const prompt = promptInput.value.trim();
+  if (!selectedDevice || browserOnly(selectedDevice)) { feedback($('#taskResult'), '请选择具备执行 Agent 的目标设备。', 'error'); deviceSelect.focus(); return; }
+  if (!prompt) { feedback($('#taskResult'), '请输入任务内容。', 'error'); promptInput.focus(); return; }
+  const attemptSession = session, submittedText = promptInput.value;
+  dispatching = true;
+  feedback($('#taskResult'), '正在派发任务…', 'loading');
+  updateControls();
+  try {
+    const data = await api('/v1/tasks', { method: 'POST', body: JSON.stringify({ deviceId: selectedDevice.id, prompt }) });
+    if (attemptSession !== session) return;
+    if (!data.task?.id) throw new Error('任务响应格式无效，请刷新任务列表确认派发状态。');
+    if (promptInput.value === submittedText) { promptInput.value = ''; $('#promptCount').textContent = '0'; }
+    feedback($('#taskResult'), '任务已创建 · ' + data.task.id, 'success');
+    tasks = [data.task, ...tasks.filter(task => task.id !== data.task.id)].slice(0, 100);
+    renderTasks();
+    await refresh().catch(() => {});
+  } catch (error) { reportError($('#taskResult'), error, attemptSession); }
+  finally { dispatching = false; updateControls(); }
+});
+promptInput.addEventListener('input', () => { $('#promptCount').textContent = promptInput.value.length.toLocaleString('zh-CN'); });
+$('#devices').addEventListener('click', async event => {
+  const button = event.target.closest('[data-remove]');
+  if (!button || !connected || busyDevices.has(button.dataset.remove)) return;
+  const id = button.dataset.remove, device = devices.find(item => item.id === id);
+  if (!confirm('确定撤销“' + (device?.name || id) + '”的设备凭据？该设备需重新配对才能连接。')) return;
+  const attemptSession = session;
+  busyDevices.add(id);
+  button.textContent = '撤销中…';
+  feedback($('#deviceResult'), '正在撤销设备…', 'loading');
+  updateControls();
+  try {
+    await api('/v1/devices/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (attemptSession !== session) return;
+    devices = devices.filter(item => item.id !== id);
+    renderDevices();
+    renderTasks();
+    feedback($('#deviceResult'), '设备凭据已撤销。', 'success');
+    await refresh().catch(() => {});
+  } catch (error) { reportError($('#deviceResult'), error, attemptSession); }
+  finally { busyDevices.delete(id); if (button.isConnected) button.textContent = '撤销设备'; updateControls(); }
+});
+$('#tasks').addEventListener('click', async event => {
+  const button = event.target.closest('[data-cancel]');
+  if (!button || !connected || busyTasks.has(button.dataset.cancel)) return;
+  const id = button.dataset.cancel, attemptSession = session;
+  busyTasks.add(id);
+  button.textContent = '取消中…';
+  feedback($('#taskActionResult'), '正在取消排队任务…', 'loading');
+  updateControls();
+  try {
+    const data = await api('/v1/tasks/' + encodeURIComponent(id), { method: 'POST' });
+    if (attemptSession !== session) return;
+    const task = tasks.find(item => item.id === id);
+    if (task && data.task) Object.assign(task, data.task);
+    renderTasks();
+    feedback($('#taskActionResult'), data.task?.state === 'cancelled' ? '任务已取消。' : '任务状态已更新，执行中的任务由 Agent 处理。', 'success');
+    await refresh().catch(() => {});
+  } catch (error) { reportError($('#taskActionResult'), error, attemptSession); }
+  finally { busyTasks.delete(id); if (button.isConnected) button.textContent = '取消排队'; updateControls(); }
+});
+setInterval(() => { if (connected && !connecting && !document.hidden) refresh().catch(() => {}); }, 12000);
+setInterval(updateCountdown, 1000);
+window.addEventListener('pagehide', () => endSession());
+updateControls();
 </script>
 </body>
 </html>
